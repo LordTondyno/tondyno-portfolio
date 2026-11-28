@@ -143,7 +143,6 @@
   }
 
 
-
   // ==========================================
   // LENIS SMOOTH SCROLL
   // ==========================================
@@ -183,7 +182,6 @@
       }
     });
   }
-
 
 
   // ==========================================
@@ -367,80 +365,78 @@
   // LIGHTBOX
   // ==========================================
 
+  function showPhoto(index, direction = 0) {
+    const available = availablePhotos();
 
-function showPhoto(index, direction = 0) {
-  const available = availablePhotos();
+    if (!available.length || !preview) return;
 
-  if (!available.length || !preview) return;
+    const selected = available.find(
+      item => item.index === index
+    ) || available[0];
 
-  const selected = available.find(
-    item => item.index === index
-  ) || available[0];
+    activeIndex = selected.index;
 
-  activeIndex = selected.index;
+    const photo = selected.photo;
+    const fullSrc = photo.fullSrc || photo.src;
+    const token = ++photoLoadToken;
 
-  const photo = selected.photo;
-  const fullSrc = photo.fullSrc || photo.src;
-  const token = ++photoLoadToken;
+    if (caption) {
+      const position = available.findIndex(
+        item => item.index === activeIndex
+      ) + 1;
 
-  if (caption) {
-    const position = available.findIndex(
-      item => item.index === activeIndex
-    ) + 1;
+      caption.textContent =
+        `${label(photo)} — ${String(position).padStart(2, "0")} / ${String(available.length).padStart(2, "0")}`;
+    }
 
-    caption.textContent =
-      `${label(photo)} — ${String(position).padStart(2, "0")} / ${String(available.length).padStart(2, "0")}`;
+    if (direction === 0 || reducedMotion) {
+      preview.classList.remove(
+        "photo-next",
+        "photo-prev"
+      );
+
+      preview.src = fullSrc;
+      preview.alt = label(photo);
+
+      return;
+    }
+
+    const preloader = new Image();
+
+    preloader.onload = () => {
+      if (token !== photoLoadToken) return;
+
+      preview.classList.remove(
+        "photo-next",
+        "photo-prev"
+      );
+
+      preview.src = fullSrc;
+      preview.alt = label(photo);
+
+      void preview.offsetWidth;
+
+      preview.classList.add(
+        direction > 0
+          ? "photo-next"
+          : "photo-prev"
+      );
+    };
+
+    preloader.onerror = () => {
+      if (token !== photoLoadToken) return;
+
+      preview.classList.remove(
+        "photo-next",
+        "photo-prev"
+      );
+
+      preview.src = fullSrc;
+      preview.alt = label(photo);
+    };
+
+    preloader.src = fullSrc;
   }
-
-  if (direction === 0 || reducedMotion) {
-    preview.classList.remove(
-      "photo-next",
-      "photo-prev"
-    );
-
-    preview.src = fullSrc;
-    preview.alt = label(photo);
-
-    return;
-  }
-
-  const preloader = new Image();
-
-  preloader.onload = () => {
-    if (token !== photoLoadToken) return;
-
-    preview.classList.remove(
-      "photo-next",
-      "photo-prev"
-    );
-
-    preview.src = fullSrc;
-    preview.alt = label(photo);
-
-    void preview.offsetWidth;
-
-    preview.classList.add(
-      direction > 0
-        ? "photo-next"
-        : "photo-prev"
-    );
-  };
-
-  preloader.onerror = () => {
-    if (token !== photoLoadToken) return;
-
-    preview.classList.remove(
-      "photo-next",
-      "photo-prev"
-    );
-
-    preview.src = fullSrc;
-    preview.alt = label(photo);
-  };
-
-  preloader.src = fullSrc;
-}
-
 
 
   // ==========================================
@@ -525,13 +521,13 @@ function showPhoto(index, direction = 0) {
   // IMAGE REVEAL
   // ==========================================
 
-function prepareReveal(img, card) {
-  return {
-    enterView() {
-      card.classList.add("is-visible");
-    }
-  };
-}
+  function prepareReveal(img, card) {
+    return {
+      enterView() {
+        card.classList.add("is-visible");
+      }
+    };
+  }
 
 
   // ==========================================
@@ -551,19 +547,19 @@ function prepareReveal(img, card) {
       "Open photograph: " + label(photo)
     );
 
-const img = document.createElement("img");
+    const img = document.createElement("img");
 
-img.alt = label(photo);
-img.decoding = "async";
-img.style.width = "100%";
-img.style.height = "auto";
+    img.alt = label(photo);
+    img.decoding = "async";
+    img.style.width = "100%";
+    img.style.height = "auto";
 
-// Controlled image loading
+    // Controlled image loading
 
-img.loading = index < 3 ? "eager" : "lazy";
-img.fetchPriority = index === 0 ? "high" : "auto";
+    img.loading = index < 3 ? "eager" : "lazy";
+    img.fetchPriority = index === 0 ? "high" : "auto";
 
-img.src = photo.src;
+    img.src = photo.src;
 
     const meta = document.createElement("span");
 
@@ -584,23 +580,24 @@ img.src = photo.src;
     button.append(img, meta);
 
     const reveal = prepareReveal(img, button);
+
     button.addEventListener("click", () => {
-  openPhoto(index);
-});
+      openPhoto(index);
+    });
 
-button.addEventListener("mouseenter", () => {
-  const fullSrc = photo.fullSrc || photo.src;
+    button.addEventListener("mouseenter", () => {
+      const fullSrc = photo.fullSrc || photo.src;
 
-  const preloader = new Image();
-  preloader.src = fullSrc;
-});
+      const preloader = new Image();
+      preloader.src = fullSrc;
+    });
 
-button.addEventListener("touchstart", () => {
-  const fullSrc = photo.fullSrc || photo.src;
+    button.addEventListener("touchstart", () => {
+      const fullSrc = photo.fullSrc || photo.src;
 
-  const preloader = new Image();
-  preloader.src = fullSrc;
-}, { passive: true });
+      const preloader = new Image();
+      preloader.src = fullSrc;
+    }, { passive: true });
 
     img.addEventListener("error", () => {
       failedPhotos.add(index);
@@ -634,25 +631,70 @@ button.addEventListener("touchstart", () => {
 
   } else {
 
+    // Reveal cards one by one instead of all at once.
+
+    const revealQueue = [];
+    const queuedCards = new Set();
+
+    let revealTimer = null;
+
+    function processRevealQueue() {
+      if (!revealQueue.length) {
+        revealTimer = null;
+        return;
+      }
+
+      const card = revealQueue.shift();
+
+      queuedCards.delete(card);
+
+      if (card.isConnected) {
+        card.classList.add("is-visible");
+      }
+
+      // Delay between each photograph.
+
+      revealTimer = window.setTimeout(
+        processRevealQueue,
+        180
+      );
+    }
+
     const observer = new IntersectionObserver(
       entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-
-          const reveal = revealTargets.get(
-            entry.target
+        const newlyVisible = entries
+          .filter(entry => entry.isIntersecting)
+          .map(entry => entry.target)
+          .filter(card =>
+            revealTargets.has(card) &&
+            !card.classList.contains("is-visible") &&
+            !queuedCards.has(card)
           );
 
-          if (reveal) {
-            reveal.enterView();
-          }
+        // Keep the reveal sequence in the gallery's visual order.
 
-          observer.unobserve(entry.target);
+        newlyVisible.sort((a, b) => {
+          const position = a.compareDocumentPosition(b);
+
+          return position & Node.DOCUMENT_POSITION_FOLLOWING
+            ? -1
+            : 1;
         });
+
+        newlyVisible.forEach(card => {
+          queuedCards.add(card);
+          revealQueue.push(card);
+
+          observer.unobserve(card);
+        });
+
+        if (revealTimer === null && revealQueue.length) {
+          processRevealQueue();
+        }
       },
       {
         threshold: 0,
-        rootMargin: "0px 0px 150px 0px"
+        rootMargin: "0px 0px 100px 0px"
       }
     );
 
