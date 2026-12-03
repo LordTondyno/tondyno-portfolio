@@ -33,9 +33,7 @@
 
       const img = document.createElement("img");
 
-      img.className = index === 0
-        ? "hero-slide active"
-        : "hero-slide";
+img.className = "hero-slide";
 
       img.alt = "";
       img.decoding = "async";
@@ -121,15 +119,21 @@
 
     const firstSlide = createSlide(0);
 
-    function startSlideshow() {
-      if (slideshowStarted) return;
+function startSlideshow() {
+  if (slideshowStarted) return;
 
-      slideshowStarted = true;
+  slideshowStarted = true;
 
-      preloadNext();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      firstSlide.classList.add("active");
+    });
+  });
 
-      scheduleNext();
-    }
+  preloadNext();
+
+  scheduleNext();
+}
 
     if (firstSlide.complete && firstSlide.naturalWidth) {
       startSlideshow();
