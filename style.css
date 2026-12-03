@@ -251,7 +251,7 @@ code {
 }
 
 .about-content {
-  position: relative;
+  position: static;
   z-index: 1;
   width: var(--page);
   margin: 0 auto;
@@ -273,6 +273,10 @@ code {
 }
 
 .about-copy p {
+  position: absolute;
+  left: calc((100vw - var(--page)) / 2);
+  bottom: 35px;
+  width: min(600px, var(--page));
   max-width: 600px;
   margin: 0;
   font-size: 15px;
@@ -771,6 +775,12 @@ button {
   .about-copy p {
     font-size: 14px;
   }
+
+  .about-copy p {
+  bottom: 25px;
+  width: var(--page);
+  font-size: 14px;
+}
 
   /* CONTACT MOBILE */
 
