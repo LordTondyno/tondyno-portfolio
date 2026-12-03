@@ -807,14 +807,16 @@ button {
 
   /* LIGHTBOX MOBILE */
 
-  .lightbox {
-    padding: 65px 15px 35px;
-  }
+ .lightbox {
+  padding: 65px 15px 35px;
+}
 
-  .lightbox img {
-    max-width: 100%;
-    max-height: calc(100dvh - 180px);
-  }
+.lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
 
   .lightbox-prev,
   .lightbox-next {
