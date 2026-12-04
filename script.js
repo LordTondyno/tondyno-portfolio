@@ -48,7 +48,6 @@
       img.src = heroPhotos[index];
 
       slides[index] = img;
-
       heroSlideshow.appendChild(img);
 
       return img;
@@ -584,6 +583,8 @@
       openPhoto(index);
     });
 
+    // Preload full-size image on hover
+
     button.addEventListener("mouseenter", () => {
       const fullSrc = photo.fullSrc || photo.src;
 
@@ -591,12 +592,16 @@
       preloader.src = fullSrc;
     });
 
+    // Preload full-size image on touch
+
     button.addEventListener("touchstart", () => {
       const fullSrc = photo.fullSrc || photo.src;
 
       const preloader = new Image();
       preloader.src = fullSrc;
     }, { passive: true });
+
+    // Handle missing images
 
     img.addEventListener("error", () => {
       failedPhotos.add(index);
@@ -606,8 +611,6 @@
       revealTargets.delete(button);
 
       updateCount();
-
-      requestMobileGalleryUpdate();
     });
 
     gallery.append(button);
@@ -616,157 +619,6 @@
   });
 
   updateCount();
-
-
-  // ==========================================
-  // MOBILE HORIZONTAL SCROLL GALLERY
-  // ==========================================
-
-  const mobileGalleryQuery = window.matchMedia(
-    "(max-width: 600px)"
-  );
-
-  const mobileGalleryWrapper = document.querySelector(
-    ".mobile-gallery-scroll"
-  );
-
-  const mobileGallerySticky = document.querySelector(
-    ".mobile-gallery-sticky"
-  );
-
-  const mobileGalleryTrack = gallery;
-
-  const mobileGalleryHeader = document.querySelector(
-    ".site-header"
-  );
-
-  let mobileGalleryFrame = null;
-
-  function updateMobileGallery() {
-    if (
-      !mobileGalleryWrapper ||
-      !mobileGallerySticky ||
-      !mobileGalleryTrack
-    ) {
-      return;
-    }
-
-    // Desktop: remove mobile-specific inline styles.
-
-    if (!mobileGalleryQuery.matches) {
-      mobileGalleryWrapper.style.height = "";
-      mobileGallerySticky.style.top = "";
-      mobileGallerySticky.style.height = "";
-      mobileGallerySticky.style.position = "";
-      mobileGallerySticky.style.overflowX = "";
-      mobileGalleryTrack.style.transform = "";
-      return;
-    }
-
-    // Reduced motion: allow manual horizontal scrolling.
-
-    if (reducedMotion) {
-      mobileGalleryWrapper.style.height = "auto";
-      mobileGallerySticky.style.position = "static";
-      mobileGallerySticky.style.top = "auto";
-      mobileGallerySticky.style.height = "auto";
-      mobileGallerySticky.style.overflowX = "auto";
-      mobileGalleryTrack.style.transform = "none";
-      return;
-    }
-
-    mobileGallerySticky.style.position = "sticky";
-    mobileGallerySticky.style.overflowX = "hidden";
-
-    const headerHeight = mobileGalleryHeader
-      ? mobileGalleryHeader.getBoundingClientRect().height
-      : 0;
-
-    mobileGallerySticky.style.top = `${headerHeight}px`;
-
-    const stickyHeight = Math.max(
-      1,
-      window.innerHeight - headerHeight
-    );
-
-    mobileGallerySticky.style.height = `${stickyHeight}px`;
-
-    const galleryWidth = mobileGalleryTrack.scrollWidth;
-    const visibleWidth = mobileGallerySticky.clientWidth;
-
-    const horizontalDistance = Math.max(
-      0,
-      galleryWidth - visibleWidth
-    );
-
-    // Vertical scroll distance matches horizontal travel distance.
-
-    const wrapperHeight =
-      stickyHeight + horizontalDistance;
-
-    mobileGalleryWrapper.style.height = `${wrapperHeight}px`;
-
-    const wrapperTop =
-      mobileGalleryWrapper.getBoundingClientRect().top +
-      window.scrollY;
-
-    const scrollStart = wrapperTop - headerHeight;
-
-    const progress = horizontalDistance > 0
-      ? Math.min(
-          1,
-          Math.max(
-            0,
-            (window.scrollY - scrollStart) / horizontalDistance
-          )
-        )
-      : 0;
-
-    const translateX = horizontalDistance * progress;
-
-    mobileGalleryTrack.style.transform =
-      `translate3d(${-translateX}px, 0, 0)`;
-  }
-
-  function requestMobileGalleryUpdate() {
-    if (mobileGalleryFrame !== null) {
-      return;
-    }
-
-    mobileGalleryFrame = requestAnimationFrame(() => {
-      updateMobileGallery();
-      mobileGalleryFrame = null;
-    });
-  }
-
-  if (mobileGalleryWrapper && mobileGalleryTrack) {
-    window.addEventListener(
-      "scroll",
-      requestMobileGalleryUpdate,
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "resize",
-      requestMobileGalleryUpdate,
-      { passive: true }
-    );
-
-    mobileGalleryQuery.addEventListener(
-      "change",
-      requestMobileGalleryUpdate
-    );
-
-    // Recalculate after images finish loading.
-
-    gallery.addEventListener(
-      "load",
-      requestMobileGalleryUpdate,
-      true
-    );
-
-    requestMobileGalleryUpdate();
-  }
 
 
   // ==========================================
