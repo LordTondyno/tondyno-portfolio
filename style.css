@@ -957,3 +957,12 @@ button {
     transition: none;
   }
 }
+
+/* ABOUT IMAGE — MOBILE SIZE */
+
+@media (max-width: 600px) {
+  .about-image {
+    height: 280px;
+    background-size: contain;
+  }
+}
