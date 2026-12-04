@@ -36,7 +36,6 @@ window.PORTFOLIO_PHOTOS = [
   { src: "images/@tondynoV2 (12).webp", title: "MADIN", year: "2025" },
   { src: "images/@tondynoV2 (13).webp", title: "JOHANA 600", year: "2026" },
   { src: "images/@tondynoV2 (15).webp", title: "JULIE 600", year: "2026" },
-  { src: "images/@tondynoV2 (16).webp", title: "MBPFW SS27 600", year: "2026" },
   { src: "images/@tondynoV3 (1).webp", title: "VISION PRAGUE", year: "2026" },
   { src: "images/@tondynoV3 (2).webp", title: "MBPFW SS27", year: "2026" },
   { src: "images/@tondynoV3 (3).webp", title: "MBPFW SS26", year: "2025" },
