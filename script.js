@@ -147,40 +147,48 @@
 
 
   // ==========================================
-  // LENIS SMOOTH SCROLL - DESKTOP ONLY
+  // LENIS SMOOTH SCROLL - ALL DEVICES
   // ==========================================
-
-  const isDesktop = window.matchMedia(
-    "(min-width: 601px)"
-  ).matches;
 
   if (
     !prefersReducedMotion &&
-    isDesktop &&
     window.Lenis
   ) {
     const lenis = new Lenis({
       lerp: 0.1,
       smoothWheel: true,
       wheelMultiplier: 0.85,
-      syncTouch: false,
+      syncTouch: true,
       anchors: true
     });
 
-    let rafId;
+    let rafId = null;
 
     function raf(time) {
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     }
 
-    rafId = requestAnimationFrame(raf);
+    function startLenis() {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(raf);
+      }
+    }
+
+    function stopLenis() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    startLenis();
 
     document.addEventListener("visibilitychange", () => {
-      cancelAnimationFrame(rafId);
-
-      if (!document.hidden) {
-        rafId = requestAnimationFrame(raf);
+      if (document.hidden) {
+        stopLenis();
+      } else {
+        startLenis();
       }
     });
   }
