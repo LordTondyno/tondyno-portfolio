@@ -149,9 +149,24 @@ main {
   padding-bottom: 170px;
 }
 
+.mobile-gallery-scroll {
+  position: relative;
+  height: auto;
+}
+
+.mobile-gallery-sticky {
+  position: relative;
+  top: auto;
+  height: auto;
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
 .gallery {
   columns: 3;
   column-gap: 22px;
+  width: 100%;
 }
 
 .photo-card {
@@ -733,48 +748,51 @@ button {
     padding-bottom: 110px;
   }
 
-  /* HORIZONTAL GALLERY MOBILE */
+  /* TWO COLUMN MOBILE GALLERY */
 
   .mobile-gallery-scroll {
     position: relative;
-    height: 100vh;
+    height: auto;
   }
 
   .mobile-gallery-sticky {
-    position: sticky;
-    top: 68px;
-    height: calc(100svh - 68px);
+    position: relative;
+    top: auto;
+    height: auto;
     width: 100%;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
+    display: block;
+    overflow: visible;
   }
 
   .gallery {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 18px;
-    width: max-content;
-    columns: auto;
-    column-gap: 0;
-    will-change: transform;
+    display: block;
+    columns: 2;
+    column-gap: 12px;
+    width: 100%;
+    transform: none !important;
+    will-change: auto;
   }
 
   .photo-card {
-    flex: 0 0 82vw;
-    width: 82vw;
-    max-width: 400px;
-    margin: 0;
-    break-inside: auto;
+    display: inline-block;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 16px;
+    padding: 0;
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
   }
 
   .photo-card img {
+    display: block;
     width: 100%;
     height: auto;
   }
 
   .photo-caption {
-    font-size: 9px;
+    font-size: 8px;
+    gap: 5px;
+    padding-top: 8px;
   }
 
   /* ABOUT MOBILE */
