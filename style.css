@@ -697,17 +697,22 @@ button {
     font-size: 13px;
   }
 
-  .site-header nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: flex-start;
-    gap: 22px;
-    padding: 0 0 15px;
-  }
+.site-header nav {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 26px;
+  padding: 0 0 10px;
+}
 
-  .site-header nav a {
-    font-size: 9px;
-  }
+.site-header nav a {
+  display: inline-block;
+  padding: 10px 0;
+  font-size: 10px;
+  letter-spacing: .1em;
+}
 
   .header-time {
     grid-column: 2;
