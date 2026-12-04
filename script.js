@@ -2,6 +2,17 @@
 (() => {
 
   // ==========================================
+  // GLOBAL SETTINGS
+  // ==========================================
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  const reducedMotion = prefersReducedMotion;
+
+
+  // ==========================================
   // HERO SLIDESHOW - OPTIMIZED LOADING
   // ==========================================
 
@@ -10,10 +21,6 @@
   const heroPhotos = Array.isArray(window.HERO_PHOTOS)
     ? window.HERO_PHOTOS
     : [];
-
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
 
   if (
     heroSlideshow &&
@@ -33,14 +40,11 @@
 
       const img = document.createElement("img");
 
-img.className = "hero-slide";
-
+      img.className = "hero-slide";
       img.alt = "";
       img.decoding = "async";
       img.loading = "eager";
-
       img.fetchPriority = index === 0 ? "high" : "low";
-
       img.src = heroPhotos[index];
 
       slides[index] = img;
@@ -68,7 +72,7 @@ img.className = "hero-slide";
       );
     }
 
-    async function showNextSlide() {
+    function showNextSlide() {
       const nextIndex =
         (heroActiveIndex + 1) % heroPhotos.length;
 
@@ -77,17 +81,13 @@ img.className = "hero-slide";
       if (!nextSlide.complete || !nextSlide.naturalWidth) {
         nextSlide.addEventListener(
           "load",
-          () => {
-            activateSlide(nextIndex);
-          },
+          () => activateSlide(nextIndex),
           { once: true }
         );
 
         nextSlide.addEventListener(
           "error",
-          () => {
-            scheduleNext();
-          },
+          scheduleNext,
           { once: true }
         );
 
@@ -106,34 +106,34 @@ img.className = "hero-slide";
         return;
       }
 
-      currentSlide.classList.remove("active");
+      if (currentSlide) {
+        currentSlide.classList.remove("active");
+      }
+
       nextSlide.classList.add("active");
 
       heroActiveIndex = nextIndex;
 
-      // Prepare only one image ahead.
       preloadNext();
-
       scheduleNext();
     }
 
     const firstSlide = createSlide(0);
 
-function startSlideshow() {
-  if (slideshowStarted) return;
+    function startSlideshow() {
+      if (slideshowStarted) return;
 
-  slideshowStarted = true;
+      slideshowStarted = true;
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      firstSlide.classList.add("active");
-    });
-  });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          firstSlide.classList.add("active");
+        });
+      });
 
-  preloadNext();
-
-  scheduleNext();
-}
+      preloadNext();
+      scheduleNext();
+    }
 
     if (firstSlide.complete && firstSlide.naturalWidth) {
       startSlideshow();
@@ -148,7 +148,7 @@ function startSlideshow() {
 
 
   // ==========================================
-  // LENIS SMOOTH SCROLL
+  // LENIS SMOOTH SCROLL - DESKTOP ONLY
   // ==========================================
 
   const isDesktop = window.matchMedia(
@@ -178,10 +178,9 @@ function startSlideshow() {
     rafId = requestAnimationFrame(raf);
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        cancelAnimationFrame(rafId);
-      } else {
-        cancelAnimationFrame(rafId);
+      cancelAnimationFrame(rafId);
+
+      if (!document.hidden) {
         rafId = requestAnimationFrame(raf);
       }
     });
@@ -237,10 +236,6 @@ function startSlideshow() {
   let isClosing = false;
 
   const failedPhotos = new Set();
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
 
 
   // ==========================================
@@ -611,6 +606,8 @@ function startSlideshow() {
       revealTargets.delete(button);
 
       updateCount();
+
+      requestMobileGalleryUpdate();
     });
 
     gallery.append(button);
@@ -619,6 +616,157 @@ function startSlideshow() {
   });
 
   updateCount();
+
+
+  // ==========================================
+  // MOBILE HORIZONTAL SCROLL GALLERY
+  // ==========================================
+
+  const mobileGalleryQuery = window.matchMedia(
+    "(max-width: 600px)"
+  );
+
+  const mobileGalleryWrapper = document.querySelector(
+    ".mobile-gallery-scroll"
+  );
+
+  const mobileGallerySticky = document.querySelector(
+    ".mobile-gallery-sticky"
+  );
+
+  const mobileGalleryTrack = gallery;
+
+  const mobileGalleryHeader = document.querySelector(
+    ".site-header"
+  );
+
+  let mobileGalleryFrame = null;
+
+  function updateMobileGallery() {
+    if (
+      !mobileGalleryWrapper ||
+      !mobileGallerySticky ||
+      !mobileGalleryTrack
+    ) {
+      return;
+    }
+
+    // Desktop: remove mobile-specific inline styles.
+
+    if (!mobileGalleryQuery.matches) {
+      mobileGalleryWrapper.style.height = "";
+      mobileGallerySticky.style.top = "";
+      mobileGallerySticky.style.height = "";
+      mobileGallerySticky.style.position = "";
+      mobileGallerySticky.style.overflowX = "";
+      mobileGalleryTrack.style.transform = "";
+      return;
+    }
+
+    // Reduced motion: allow manual horizontal scrolling.
+
+    if (reducedMotion) {
+      mobileGalleryWrapper.style.height = "auto";
+      mobileGallerySticky.style.position = "static";
+      mobileGallerySticky.style.top = "auto";
+      mobileGallerySticky.style.height = "auto";
+      mobileGallerySticky.style.overflowX = "auto";
+      mobileGalleryTrack.style.transform = "none";
+      return;
+    }
+
+    mobileGallerySticky.style.position = "sticky";
+    mobileGallerySticky.style.overflowX = "hidden";
+
+    const headerHeight = mobileGalleryHeader
+      ? mobileGalleryHeader.getBoundingClientRect().height
+      : 0;
+
+    mobileGallerySticky.style.top = `${headerHeight}px`;
+
+    const stickyHeight = Math.max(
+      1,
+      window.innerHeight - headerHeight
+    );
+
+    mobileGallerySticky.style.height = `${stickyHeight}px`;
+
+    const galleryWidth = mobileGalleryTrack.scrollWidth;
+    const visibleWidth = mobileGallerySticky.clientWidth;
+
+    const horizontalDistance = Math.max(
+      0,
+      galleryWidth - visibleWidth
+    );
+
+    // Vertical scroll distance matches horizontal travel distance.
+
+    const wrapperHeight =
+      stickyHeight + horizontalDistance;
+
+    mobileGalleryWrapper.style.height = `${wrapperHeight}px`;
+
+    const wrapperTop =
+      mobileGalleryWrapper.getBoundingClientRect().top +
+      window.scrollY;
+
+    const scrollStart = wrapperTop - headerHeight;
+
+    const progress = horizontalDistance > 0
+      ? Math.min(
+          1,
+          Math.max(
+            0,
+            (window.scrollY - scrollStart) / horizontalDistance
+          )
+        )
+      : 0;
+
+    const translateX = horizontalDistance * progress;
+
+    mobileGalleryTrack.style.transform =
+      `translate3d(${-translateX}px, 0, 0)`;
+  }
+
+  function requestMobileGalleryUpdate() {
+    if (mobileGalleryFrame !== null) {
+      return;
+    }
+
+    mobileGalleryFrame = requestAnimationFrame(() => {
+      updateMobileGallery();
+      mobileGalleryFrame = null;
+    });
+  }
+
+  if (mobileGalleryWrapper && mobileGalleryTrack) {
+    window.addEventListener(
+      "scroll",
+      requestMobileGalleryUpdate,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "resize",
+      requestMobileGalleryUpdate,
+      { passive: true }
+    );
+
+    mobileGalleryQuery.addEventListener(
+      "change",
+      requestMobileGalleryUpdate
+    );
+
+    // Recalculate after images finish loading.
+
+    gallery.addEventListener(
+      "load",
+      requestMobileGalleryUpdate,
+      true
+    );
+
+    requestMobileGalleryUpdate();
+  }
 
 
   // ==========================================
@@ -675,7 +823,7 @@ function startSlideshow() {
             !queuedCards.has(card)
           );
 
-        // Keep the reveal sequence in the gallery's visual order.
+        // Keep reveal sequence in gallery order.
 
         newlyVisible.sort((a, b) => {
           const position = a.compareDocumentPosition(b);
