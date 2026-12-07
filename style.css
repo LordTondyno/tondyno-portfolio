@@ -966,3 +966,77 @@ button {
     background-size: contain;
   }
 }
+
+
+/* ==========================================
+   MOBILE / TABLET FINAL ADJUSTMENTS
+   ========================================== */
+
+
+/* HEADER — CENTERED MOBILE */
+
+@media (max-width: 600px) {
+
+  .site-header {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    justify-content: center;
+    padding-top: 12px;
+  }
+
+  .wordmark {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .site-header nav {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 28px;
+    padding: 5px 0 10px;
+  }
+
+  .header-time {
+    display: none;
+  }
+
+}
+
+
+/* HERO — FULL SCREEN WIDTH */
+
+@media (max-width: 900px) {
+
+  .hero {
+    width: 100vw;
+    max-width: none;
+    margin-left: calc(50% - 50vw);
+    margin-right: 0;
+  }
+
+  .hero-slideshow {
+    width: 100%;
+  }
+
+}
+
+
+/* ABOUT — SMALLER PORTRAIT ON MOBILE */
+
+@media (max-width: 600px) {
+
+  .about-background img {
+    width: 76%;
+    height: 100%;
+    margin: 0 auto;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+}
